@@ -1,0 +1,5 @@
+failed logins from 10.0.0.5 then a successful logon for the same user
+powershell launched with an encoded command (-enc)
+beacon.exe makes an outbound connection to evil.example on port 443
+a new Run key is added under HKCU pointing at an exe in the temp folder
+aws cloudtrail ConsoleLogin without MFA

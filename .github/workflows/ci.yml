@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Generated rule is valid Sigma YAML
+        run: |
+          python -m pip install --quiet pyyaml
+          python -c "import subprocess,sys,yaml; out=subprocess.run([sys.executable,'scripts/sigma_from_text.py','powershell -enc from 10.0.0.5'],capture_output=True,text=True).stdout; d=yaml.safe_load(out); assert all(k in d for k in ('title','id','logsource','detection','level')), d; cond=d['detection']['condition']; sels=[k for k in d['detection'] if k!='condition']; assert all(t in sels for t in cond.split() if t not in ('and','or','not')), cond; print('valid Sigma:', d['title'])"
